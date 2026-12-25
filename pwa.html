@@ -198,7 +198,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
             ${['TENANT_ADMIN','OPERATIVE','LEGAL_AUDITOR'].map(r=>`<button class="pill" onclick="switchRole('${r}')">${r}</button>`).join('')}
           </div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Non-SuperAdmin roles strictly block platform costs &amp; cross-tenant data.</div></div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Tenant roles strictly isolate workspace data and enforce strict cost confidentiality.</div></div>
           <div class="card"><strong>Account Deletion (Store Compliance)</strong>
           <div style="font-size:12px;color:var(--muted);">Apple 5.1.1(v) &amp; Google Play Data Safety compliant deletion workflow.</div>
           <button class="btn btn-red" onclick="if(prompt('Type DELETE to test Account Deletion flow:')==='DELETE'){alert('Account identity removed cleanly; anonymized tenant records preserved.');}">Delete Account</button></div>
