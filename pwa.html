@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TradeOps" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>TradeOps Mobile — Instant iOS &amp; Android PWA Preview</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#e2e8f0; --em:#059669; --em-soft:#ecfdf5; --red:#dc2626; --red-soft:#fef2f2; --amb:#d97706; --amb-soft:#fffbeb; }
+    body.dark { --bg:#090e17; --card:#111827; --text:#f8fafc; --muted:#94a3b8; --border:#273449; --em:#10b981; --em-soft:#064e3b; --red:#f87171; --red-soft:#450a0a; --amb:#f59e0b; --amb-soft:#451a03; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; border-left:1px solid var(--border); border-right:1px solid var(--border); }
+    .topbar { position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1px solid var(--border); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .logo { width:32px; height:32px; border-radius:9px; background:var(--em); color:#fff; font-weight:900; display:grid; place-items:center; font-size:13px; }
+    .pill { font-size:10.5px; font-weight:800; padding:4px 9px; border-radius:999px; border:1px solid var(--border); background:var(--em-soft); color:var(--em); cursor:pointer; }
+    main { flex:1; padding:12px 14px 90px; display:flex; flex-direction:column; gap:10px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:13px; display:flex; flex-direction:column; gap:6px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .badge { font-size:10px; font-weight:800; padding:3px 7px; border-radius:6px; }
+    .btn { border:none; border-radius:10px; padding:10px 13px; font-weight:800; font-size:12.5px; cursor:pointer; background:var(--em); color:#fff; }
+    .btn-outline { background:var(--card); color:var(--text); border:1px solid var(--border); }
+    .btn-red { background:var(--red-soft); color:var(--red); border:1px solid var(--red); }
+    .tabs { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:var(--card); border-top:1px solid var(--border); display:flex; padding:8px 4px; z-index:30; }
+    .tab { flex:1; border:none; background:none; color:var(--muted); font-size:11px; font-weight:800; padding:6px 2px; cursor:pointer; }
+    .tab.active { color:var(--em); }
+    .fab { position:fixed; bottom:66px; right:max(14px, calc(50% - 226px)); background:var(--em); color:#fff; border:none; border-radius:999px; padding:11px 15px; font-weight:800; font-size:12.5px; box-shadow:0 6px 18px rgba(0,0,0,.22); cursor:pointer; z-index:35; }
+    .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.75); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+    .modal-bg.open { display:flex; }
+    .sheet { background:var(--card); width:100%; max-width:480px; max-height:86vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:16px; display:flex; flex-direction:column; gap:10px; }
+    .hint { display:block; font-size:11.5px; background:var(--em-soft); color:var(--em); padding:8px 10px; border-radius:9px; border:1px solid var(--em); }
+    body.hints-off .hint { display:none; }
+    .disclaimer { font-size:11px; background:var(--amb-soft); color:var(--amb); border:1px solid var(--amb); padding:8px 10px; border-radius:9px; font-weight:700; }
+    input, select { width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13.5px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="logo">TO</div>
+      <div>
+        <div id="tenantLabel" style="font-size:13.5px;font-weight:800;">Apex Electrical &amp; Mechanical</div>
+        <div style="font-size:10px;color:var(--em);font-weight:800;">PQC ML-KEM-768 + ML-DSA-65 · <span id="roleLabel">TENANT_ADMIN</span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="pill" onclick="toggleHints()" id="hintBtn">Hints ON</button>
+      <button class="pill" onclick="document.body.classList.toggle('dark')">🌓</button>
+    </div>
+  </header>
+
+  <main id="screen"></main>
+
+  <button class="fab" onclick="openCopilot()">✨ Copilot</button>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="go('triage',this)">Triage</button>
+    <button class="tab" onclick="go('diary',this)">Diary</button>
+    <button class="tab" onclick="go('field',this)">Field Board</button>
+    <button class="tab" onclick="go('parts',this)">Parts &amp; PO</button>
+    <button class="tab" onclick="go('more',this)">More</button>
+  </nav>
+
+  <!-- Click-Wrap Gatekeeper Modal -->
+  <div class="modal-bg open" id="cwModal">
+    <div class="sheet">
+      <div style="font-size:16px;font-weight:900;">🛡️ Legal Compliance &amp; Click-Wrap (v1.0)</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;">
+        Mandatory per-login gatekeeper. Acceptance logs a PQC-signed audit proof (ML-KEM-768 + ML-DSA-65) recording UTC timestamp, role, tenancy, and device platform. Multi-tenant isolation is strictly enforced.
+      </div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;">
+        <input type="checkbox" id="cwCheck" style="width:auto;margin-top:3px;" />
+        <span>I accept Terms v1.0, Privacy Policy, and Multi-Tenant Data Isolation rules.</span>
+      </label>
+      <button class="btn" onclick="acceptCw()">Accept &amp; Sign ML-DSA-65 Proof</button>
+    </div>
+  </div>
+
+  <!-- Copilot Modal -->
+  <div class="modal-bg" id="copilotModal">
+    <div class="sheet">
+      <div class="row">
+        <strong>✨ TradeOps Copilot</strong>
+        <button class="pill" onclick="closeCopilot()">Close ✕</button>
+      </div>
+      <div class="disclaimer">
+        ⚠️ AI-generated content is provided for operational assistance only and may require verification by a qualified professional.
+      </div>
+      <div id="chatLog" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="pill" onclick="askCopilot('Summarize urgent jobs')">Summarize urgent jobs</button>
+        <button class="pill" onclick="askCopilot('Check calibration expiries')">Check calibration expiries</button>
+        <button class="pill" onclick="askCopilot('Detect schedule clashes')">Detect schedule clashes</button>
+        <button class="pill" onclick="askCopilot('What is the platform GCP cost?')">Test Cost Guardrail</button>
+      </div>
+      <div class="row">
+        <input id="chatInput" placeholder="Ask TradeOps Copilot..." />
+        <button class="btn" onclick="askCopilot(document.getElementById('chatInput').value)">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let role = 'TENANT_ADMIN';
+    let currentTab = 'triage';
+    let stages = ['01 Incoming RFQ','02 Needs Survey','03 Scoping Approved','04 Ready to Schedule','05 In Progress','06 Sign-Off','07 Completed'];
+    let jobs = [
+      { id:'TRG-101', title:'3-Phase Distribution Board & EV Array', client:'Canary Wharf Logistics', trade:'Electrical', prio:'URGENT', budget:'£14,800', stageIdx:1, permit:'Pending Review' },
+      { id:'TRG-102', title:'Commercial Boiler Cascade (120kW)', client:'Greenwich Medical Centre', trade:'HVAC', prio:'HIGH', budget:'£22,400', stageIdx:2, permit:'Approved' },
+      { id:'TRG-103', title:'Emergency EICR Remedial & RCBO Swap', client:'Stratford Retail Park', trade:'Electrical', prio:'URGENT', budget:'£3,650', stageIdx:3, permit:'Not Required' }
+    ];
+    let kanban = [
+      { ref:'WO-8801', title:'32A RCBO Board Swap', status:'Unassigned Queue', eng:'Unassigned' },
+      { ref:'WO-8803', title:'Emergency Lighting Drain Test', status:'En Route (Travel GPS)', eng:'Callum Reid' },
+      { ref:'WO-8804', title:'Main Switchgear Thermal Survey', status:'On Site (RAMS / Active)', eng:'Liam O’Connor' },
+      { ref:'WO-8805', title:'Gas Safety CP12 Inspection', status:'Completed & Certified', eng:'Priya Patel' }
+    ];
+    let clashFilter = false;
+
+    function acceptCw() {
+      if (!document.getElementById('cwCheck').checked) { alert('Please check the consent box first.'); return; }
+      document.getElementById('cwModal').classList.remove('open');
+    }
+    function toggleHints() {
+      document.body.classList.toggle('hints-off');
+      document.getElementById('hintBtn').textContent = document.body.classList.contains('hints-off') ? 'Hints OFF' : 'Hints ON';
+    }
+    function go(tab, el) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      render();
+    }
+    function advanceJob(i) { jobs[i].stageIdx = (jobs[i].stageIdx + 1) % stages.length; render(); }
+    function cycleKanban(i) {
+      const cols = ['Unassigned Queue','Scheduled & Dispatched','En Route (Travel GPS)','On Site (RAMS / Active)','Completed & Certified'];
+      kanban[i].status = cols[(cols.indexOf(kanban[i].status) + 1) % cols.length];
+      render();
+    }
+    function switchRole(r) {
+      role = r;
+      document.getElementById('roleLabel').textContent = r;
+      render();
+    }
+    function render() {
+      const el = document.getElementById('screen');
+      if (currentTab === 'triage') {
+        el.innerHTML = `<div class="hint">💡 <strong>Field Hint:</strong> Tap "Advance Stage" to step any job through the 7-stage Lifecycle State Machine.</div>` +
+          jobs.map((j,i) => `
+          <div class="card">
+            <div class="row">
+              <span class="badge" style="background:${j.prio==='URGENT'?'var(--red-soft)':'var(--amb-soft)'};color:${j.prio==='URGENT'?'var(--red)':'var(--amb)'};">${j.prio}</span>
+              <span style="font-size:12px;font-weight:700;color:var(--em);">${j.trade}</span>
+              <strong>${j.budget}</strong>
+            </div>
+            <div style="font-size:14.5px;font-weight:800;">${j.title}</div>
+            <div style="font-size:12px;color:var(--muted);">${j.client} · Permit: ${j.permit}</div>
+            <div class="row" style="margin-top:4px;">
+              <span style="font-size:11.5px;font-weight:800;color:var(--em);">${stages[j.stageIdx]}</span>
+              <button class="btn" style="padding:6px 10px;font-size:11.5px;" onclick="advanceJob(${i})">Advance Stage →</button>
+            </div>
+          </div>`).join('');
+      } else if (currentTab === 'diary') {
+        const items = [
+          { time:'08:00–12:00', crew:'Crew A (Electrical)', title:'Main Switchgear Thermal Imaging', clash:false },
+          { time:'11:00–14:00', crew:'Crew A (Electrical)', title:'Emergency Lighting Drain Test', clash:true, reason:'1-hr overlap with 08:00 slot' },
+          { time:'12:00–15:00', crew:'Crew B (HVAC)', title:'Boiler Cascade Isolation Prep', clash:true, reason:'Electrical isolation dependency clash' }
+        ].filter(x => !clashFilter || x.clash);
+        el.innerHTML = `<div class="card" style="background:var(--red-soft);border-color:var(--red);">
+          <div class="row"><strong style="font-size:12px;color:var(--red);">⚠️ Conflict Engine: 2 Clashes Detected</strong>
+          <button class="btn btn-red" style="padding:5px 9px;font-size:11px;" onclick="clashFilter=!clashFilter;render();">${clashFilter?'Show All':'Filter Clashes'}</button></div></div>` +
+          items.map(b => `<div class="card" style="border-left:4px solid ${b.clash?'var(--red)':'var(--em)'};">
+            <div class="row"><strong style="color:var(--em);font-size:12.5px;">${b.time}</strong><span class="badge" style="background:${b.clash?'var(--red-soft)':'var(--em-soft)'};color:${b.clash?'var(--red)':'var(--em)'};">${b.clash?'CLASHING':'CONFIRMED'}</span></div>
+            <div style="font-weight:800;font-size:14px;">${b.title}</div>
+            <div style="font-size:12px;color:var(--muted);">${b.crew}${b.reason?' · '+b.reason:''}</div>
+          </div>`).join('');
+      } else if (currentTab === 'field') {
+        el.innerHTML = `<div class="hint">💡 <strong>Field Hint:</strong> Tap "Next Stage" for single-hand Kanban progression (Unassigned → Scheduled → En Route → On Site → Certified).</div>` +
+          kanban.map((k,i) => `<div class="card">
+            <div class="row"><strong style="color:var(--em);font-size:12px;">${k.ref}</strong><span style="font-size:11px;font-weight:800;">${k.status}</span></div>
+            <div style="font-weight:800;font-size:14px;">${k.title}</div>
+            <div class="row"><span style="font-size:12px;color:var(--muted);">Engineer: ${k.eng}</span>
+            <button class="btn" style="padding:6px 10px;font-size:11.5px;" onclick="cycleKanban(${i})">Next Stage →</button></div>
+          </div>`).join('');
+      } else if (currentTab === 'parts') {
+        el.innerHTML = `<div class="card"><div class="row"><strong>32A Type A RCBO (30mA)</strong><span style="font-size:11px;color:var(--em);font-weight:800;">15m TTL Cache</span></div>
+          <div style="font-size:12px;color:var(--muted);">Rexel UK £23.85 ★ · Edmundson £24.40 · CEF £25.90</div>
+          <button class="btn" onclick="alert('Instant PO raised with Rexel UK (Collection ready in 20 mins).')">Raise Instant PO</button></div>
+          <div class="card"><div class="row"><strong>Van &amp; Tool Fleet Alert</strong><span class="badge" style="background:var(--red-soft);color:var(--red);">CAL EXPIRED</span></div>
+          <div style="font-size:12.5px;">Megger MFT1845+ (MFT-1845-01) · Van LD73 APX · Expired 2026-11-30</div></div>
+          <div class="card"><div class="row"><strong>HMRC CIS / 1099 Ledger</strong><span style="font-size:11px;color:var(--amb);font-weight:800;">1 Missing UTR</span></div>
+          <div style="font-size:12.5px;">CIS Withheld: £7,540 · Xero/Sage Two-Way Sync Ready</div></div>`;
+      } else {
+        el.innerHTML = `<div class="card"><strong>Switch Pre-Release Test Persona</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+            ${['TENANT_ADMIN','OPERATIVE','LEGAL_AUDITOR'].map(r=>`<button class="pill" onclick="switchRole('${r}')">${r}</button>`).join('')}
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Non-SuperAdmin roles strictly block platform costs &amp; cross-tenant data.</div></div>
+          <div class="card"><strong>Account Deletion (Store Compliance)</strong>
+          <div style="font-size:12px;color:var(--muted);">Apple 5.1.1(v) &amp; Google Play Data Safety compliant deletion workflow.</div>
+          <button class="btn btn-red" onclick="if(prompt('Type DELETE to test Account Deletion flow:')==='DELETE'){alert('Account identity removed cleanly; anonymized tenant records preserved.');}">Delete Account</button></div>
+          <div class="card"><a href="./index.html" style="color:var(--em);font-weight:800;font-size:13px;">← Back to Tester Hub &amp; QR Codes</a>
+          <a href="https://tradeops.dtclai.com" target="_blank" rel="noopener" style="color:var(--muted);font-size:12px;">Open Production Web Platform (tradeops.dtclai.com) ↗</a></div>`;
+      }
+    }
+    function openCopilot() { document.getElementById('copilotModal').classList.add('open'); }
+    function closeCopilot() { document.getElementById('copilotModal').classList.remove('open'); }
+    function askCopilot(q) {
+      if (!q || !q.trim()) return;
+      document.getElementById('chatInput').value = '';
+      const log = document.getElementById('chatLog');
+      let ans = 'Scoped to Apex Electrical: 2 urgent triage jobs open, 2 schedule clashes flagged, and 1 expired Megger MFT calibration detected.';
+      if (/gcp|cost|bill|token|infra/i.test(q)) {
+        ans = '🛡️ RBAC GUARDRAIL BLOCKED: Platform operating costs, cloud billing, and infrastructure telemetry are strictly confidential and unavailable for your role.';
+      }
+      log.innerHTML += `<div style="align-self:flex-end;background:var(--em);color:#fff;padding:8px 11px;border-radius:11px;font-size:12.5px;">${q}</div>` +
+        `<div style="align-self:flex-start;background:var(--bg);border:1px solid var(--border);padding:8px 11px;border-radius:11px;font-size:12.5px;">${ans}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+    render();
+  </script>
+</body>
+</html>
