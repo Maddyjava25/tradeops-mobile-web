@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | TradeOps Mobile</title>
+  <meta name="description" content="TradeOps Mobile Privacy Policy: strict multi-tenant data isolation, Post-Quantum Cryptography (ML-KEM-768 + ML-DSA-65), in-app account deletion, and zero data selling." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark">TO</span><span>TradeOps Mobile</span></a>
+      <nav class="nav-links">
+        <a href="./index.html">Home</a>
+        <a href="./faq.html">FAQs</a>
+        <a href="./support.html">Support</a>
+        <a href="./delete-account.html">Delete Account</a>
+        <a class="btn-web" href="https://tradeops.dtclai.com" target="_blank" rel="noopener">Open Web App ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-shell">
+    <article class="legal-card">
+      <div class="pqc-pill">🛡️ Quantum-Safe Privacy · Zero Data Selling</div>
+      <h1>Privacy Policy</h1>
+      <p><strong>Effective Date:</strong> January 1, 2026 · <strong>Applies to:</strong> TradeOps Mobile (iOS &amp; Android) and companion web platform <a href="https://tradeops.dtclai.com">tradeops.dtclai.com</a>.</p>
+
+      <h2>1. Zero Data Selling &amp; Zero Advertising Tracking</h2>
+      <p>TradeOps <strong>never sells, rents, brokers, or shares</strong> your personal information, customer CRM records, quotes, HMRC CIS records, or GPS check-in logs with third-party data brokers or advertisers.</p>
+
+      <h2>2. Strict Multi-Tenant Data Isolation</h2>
+      <p>All operational records (jobs, quotes, invoices, compliance certificates, van tool custody logs, and subcontractor files) are strictly partitioned per company tenancy in Google Cloud Firestore. Role-Based Access Control (RBAC) ensures users belonging to one tenancy can never read, list, or infer data belonging to any other company.</p>
+
+      <h2>3. Post-Quantum Cryptography (PQC) &amp; Hardware Security</h2>
+      <ul>
+        <li><strong>ML-KEM-768 (NIST FIPS 203):</strong> Protects key encapsulation for local vaults and session wrapping.</li>
+        <li><strong>ML-DSA-65 (NIST FIPS 204):</strong> Cryptographically signs statutory compliance certificates, AI quotes, and Click-Wrap legal acceptance proofs.</li>
+        <li><strong>Hardware Key Vaults:</strong> Sensitive credentials are stored exclusively inside iOS Keychain Secure Enclave and Android Keystore TEE over hybrid TLS 1.3.</li>
+      </ul>
+
+      <h2>4. Data We Collect &amp; Why</h2>
+      <ul>
+        <li><strong>Account &amp; Identity:</strong> Name, work email, phone number, role, and tenancy assignment to authenticate access across web and mobile (including Sign in with Apple and Google Sign-In).</li>
+        <li><strong>Operational &amp; Compliance Records:</strong> Job notes, site photos, RAMS sign-offs, EICR/Gas Safety certificates, and tool custody logs entered by your team.</li>
+        <li><strong>Location (When In Use):</strong> Optional GPS coordinates captured strictly when you trigger En Route travel pings, On-Site RAMS check-ins, or Van Tool custody handovers.</li>
+        <li><strong>Click-Wrap Audit Metadata:</strong> Timestamp (UTC), Terms version, device platform, and PQC signature hash for legal compliance governance.</li>
+      </ul>
+
+      <h2>5. In-App &amp; Web Account Deletion (Apple 5.1.1(v) &amp; Google Play Data Safety)</h2>
+      <p>You can permanently delete your TradeOps account identity at any time directly inside the mobile app under <strong>More → Settings &amp; Account → Delete Account</strong>, or via our <a href="./delete-account.html">Account Deletion page</a>. Upon re-authentication, your authentication identity and personal profile are permanently removed immediately while preserving anonymized statutory company job and audit history as required by UK HMRC &amp; building safety regulations.</p>
+
+      <h2>6. Contact &amp; Data Protection Officer</h2>
+      <p>For GDPR / UK GDPR data subject requests, email <a href="mailto:support@dtclai.com">support@dtclai.com</a>.</p>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>© 2026 DTCLAI · TradeOps Mobile</div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./faq.html">FAQs</a>
+        <a href="./support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
